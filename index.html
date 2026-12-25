@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gujarati Food Cart — Quick Billing Calculator</title>
+  <style>
+    :root {
+      --bg: #fff8f0;
+      --surface: #ffffff;
+      --surface-soft: #fef3e2;
+      --surface-muted: #f5ebe0;
+      --border: #e6d5c3;
+      --text: #271c15;
+      --text-muted: #6e5a4b;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --primary-soft: #fef3c7;
+      --orange: #ea580c;
+      --orange-soft: #ffedd5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 3px 12px rgba(39, 28, 21, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 12px 10px 56px;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #7c2d12;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-header {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-header:active {
+      background: var(--surface-muted);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    /* Rates Panel */
+    .rates-panel {
+      display: none;
+      margin-bottom: 12px;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .rates-panel.open {
+      display: block;
+    }
+
+    .rates-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rates-top h2 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+    }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .rates-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .rate-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .rate-field input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .rate-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Customer Tabs & Add Customer Bar */
+    .tabs-section {
+      margin-bottom: 14px;
+    }
+
+    .add-customer-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 8px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .add-customer-bar:focus-within {
+      border-color: var(--primary);
+    }
+
+    .add-customer-bar input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .add-customer-bar input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary-sm {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 11px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary-sm:active {
+      background: var(--primary-dark);
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .tabs-bar::-webkit-scrollbar-thumb {
+      background: #d8c3ad;
+      border-radius: 99px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: #7c2d12;
+      border-color: #7c2d12;
+      color: #ffffff;
+    }
+
+    .tab-btn.has-items:not(.active) {
+      background: var(--primary-soft);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .tab-badge {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: #fef3c7;
+      color: #7c2d12;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: start;
+      }
+    }
+
+    .step-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Item Selector */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 480px) {
+      .item-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .item-btn {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .item-btn:active {
+      transform: scale(0.97);
+    }
+
+    .item-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .item-rate {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .item-btn[data-item="gathiya"].active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .item-btn[data-item="gathiya"].active .item-name,
+    .item-btn[data-item="gathiya"].active .item-rate {
+      color: #78350f;
+    }
+
+    .item-btn[data-item="bhajiya"].active {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+    }
+
+    .item-btn[data-item="bhajiya"].active .item-name,
+    .item-btn[data-item="bhajiya"].active .item-rate {
+      color: #9a3412;
+    }
+
+    .item-btn[data-item="jalebi"].active {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .item-btn[data-item="jalebi"].active .item-name,
+    .item-btn[data-item="jalebi"].active .item-rate {
+      color: #991b1b;
+    }
+
+    .item-btn[data-item="masala_potatoes"].active {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .item-btn[data-item="masala_potatoes"].active .item-name,
+    .item-btn[data-item="masala_potatoes"].active .item-rate {
+      color: #14532d;
+    }
+
+    /* Mode Toggle */
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .plate-badge {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #14532d;
+      background: var(--green-soft);
+      border: 1.5px solid #86efac;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .plate-badge.visible {
+      display: inline-block;
+    }
+
+    /* Input */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 11px;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .calc-input {
+      width: 100%;
+      padding: 13px 58px 13px 42px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .calc-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .clr-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .presets-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .preset-btn {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 11px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .preset-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: scale(0.96);
+    }
+
+    /* Live Preview */
+    .preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--primary-soft);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 13px;
+    }
+
+    .preview-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+    }
+
+    .preview-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .preview-right {
+      text-align: right;
+    }
+
+    .btn-add {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
+    }
+
+    .btn-add:active {
+      background: var(--primary-dark);
+      transform: scale(0.985);
+    }
+
+    /* Bill Panel */
+    .bill-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .bill-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bill-title-row h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .btn-rename {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .bill-meta {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-pill.open {
+      background: var(--primary-soft);
+      color: #92400e;
+      border: 1px solid #fbbf24;
+    }
+
+    /* Inline Rename Bar */
+    .rename-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rename-bar.open {
+      display: flex;
+    }
+
+    .rename-bar input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-cancel-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Bill List */
+    .bill-list {
+      min-height: 84px;
+      max-height: 300px;
+      overflow-y: auto;
+      border-top: 1.5px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .bill-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 26px 10px;
+    }
+
+    .bill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 2px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .bill-row:last-child {
+      border-bottom: none;
+    }
+
+    .bill-item-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .bill-item-meta {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .bill-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .bill-item-amt {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .btn-del {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-del:active {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+
+    /* Totals */
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .summary-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-qty {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .grand-total {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #7c2d12;
+    }
+
+    /* Cash Box */
+    .cash-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .cash-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cash-row label {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cash-input {
+      width: 125px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: right;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .cash-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .cash-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .cash-preset-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .cash-preset-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .change-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .change-ok {
+      color: var(--green);
+    }
+
+    .change-due {
+      color: var(--red);
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 9px;
+    }
+
+    .btn-clear {
+      border: 2px solid #fca5a5;
+      background: var(--red-soft);
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 13px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp {
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 13px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp:active {
+      background: #15803d;
+    }
+
+    /* Inline Confirm Box */
+    .confirm-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+    }
+
+    .confirm-box.open {
+      display: block;
+    }
+
+    .confirm-text {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #881337;
+      margin-bottom: 9px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-confirm-danger {
+      border: none;
+      background: #b91c1c;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-confirm-outline {
+      border: 1.5px solid #fda4af;
+      background: #fff;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #271c15;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>Quick Billing Calculator</h1>
+        <p>Gathiya &bull; Bhajiya &bull; Jalebi &bull; Masala Potatoes</p>
+      </div>
+      <button type="button" id="toggleRatesBtn" class="btn-header">Edit Rates</button>
+    </header>
+
+    <!-- Collapsible Rates Panel -->
+    <section id="ratesPanel" class="card rates-panel">
+      <div class="rates-top">
+        <h2>Edit Rates (₹/kg or ₹/plate)</h2>
+        <button type="button" id="resetRatesBtn" class="btn-cancel-sm">Reset Default</button>
+      </div>
+      <div class="rates-grid">
+        <div class="rate-field">
+          <label for="rate-gathiya">Gathiya (₹ / kg)</label>
+          <input id="rate-gathiya" type="number" min="1" step="1" value="600" />
+        </div>
+        <div class="rate-field">
+          <label for="rate-bhajiya">Bhajiya (₹ / kg)</label>
+          <input id="rate-bhajiya" type="number" min="1" step="1" value="400" />
+        </div>
+        <div class="rate-field">
+          <label for="rate-jalebi">Jalebi (₹ / kg)</label>
+          <input id="rate-jalebi" type="number" min="1" step="1" value="300" />
+        </div>
+        <div class="rate-field">
+          <label for="rate-masala_potatoes">Masala Potatoes (₹ / plate)</label>
+          <input id="rate-masala_potatoes" type="number" min="1" step="1" value="20" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Name Tabs -->
+    <section class="tabs-section" aria-label="Customer tabs">
+      <div class="add-customer-bar">
+        <input id="newCustomerInput" type="text" maxlength="28" placeholder="Customer name or cue (e.g., Ramesh, Blue Shirt)" />
+        <button type="button" id="addCustomerBtn" class="btn-primary-sm">+ Add Customer</button>
+      </div>
+      <div class="tabs-bar" id="tabsBar"></div>
+    </section>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Calculator Card -->
+      <section class="card">
+        <div class="step-label">1. Select Item</div>
+        <div class="item-grid" id="itemGrid">
+          <button type="button" class="item-btn active" data-item="gathiya">
+            <div class="item-name">Gathiya</div>
+            <div class="item-rate" id="card-rate-gathiya">₹600 / kg</div>
+          </button>
+          <button type="button" class="item-btn" data-item="bhajiya">
+            <div class="item-name">Bhajiya</div>
+            <div class="item-rate" id="card-rate-bhajiya">₹400 / kg</div>
+          </button>
+          <button type="button" class="item-btn" data-item="jalebi">
+            <div class="item-name">Jalebi</div>
+            <div class="item-rate" id="card-rate-jalebi">₹300 / kg</div>
+          </button>
+          <button type="button" class="item-btn" data-item="masala_potatoes">
+            <div class="item-name">Masala Potatoes</div>
+            <div class="item-rate" id="card-rate-masala_potatoes">₹20 / plate</div>
+          </button>
+        </div>
+
+        <div class="mode-row">
+          <div class="step-label" id="step2Label" style="margin-bottom:0;">2. Enter By</div>
+          <div class="segmented" id="modeToggle">
+            <button type="button" class="seg-btn active" id="modePriceBtn">By Price (₹)</button>
+            <button type="button" class="seg-btn" id="modeWeightBtn">By Weight (g)</button>
+          </div>
+          <span class="plate-badge" id="plateBadge">Plate Mode</span>
+        </div>
+
+        <div class="input-wrap">
+          <span class="input-prefix" id="inputPrefix">₹</span>
+          <input id="calcInput" class="calc-input" type="number" min="0" step="any" inputmode="decimal" placeholder="0" />
+          <button type="button" id="clrInputBtn" class="clr-btn">CLR</button>
+        </div>
+
+        <div class="presets-grid" id="presetsGrid"></div>
+
+        <div class="preview-box">
+          <div>
+            <div class="preview-label" id="previewLabel">Weight to Pack</div>
+            <div class="preview-value" id="previewPrimary">0 g</div>
+          </div>
+          <div class="preview-right">
+            <div class="preview-label" id="previewSecLabel">Amount</div>
+            <div class="preview-value" id="previewSecondary">₹0</div>
+          </div>
+        </div>
+
+        <button type="button" id="addToBillBtn" class="btn-add">+ Add to Walk-in</button>
+      </section>
+
+      <!-- Live Bill Card -->
+      <aside class="card">
+        <div class="bill-header">
+          <div>
+            <div class="bill-title-row">
+              <h2 id="activeBillTitle">Walk-in</h2>
+              <button type="button" id="renameBtn" class="btn-rename" style="display:none;">Rename</button>
+            </div>
+            <div class="bill-meta" id="activeBillMeta">0 items</div>
+          </div>
+          <span class="status-pill" id="statusPill">Empty</span>
+        </div>
+
+        <div class="rename-bar" id="renameBar">
+          <input id="renameInput" type="text" maxlength="28" placeholder="Enter customer name" />
+          <button type="button" id="saveRenameBtn" class="btn-primary-sm" style="padding:8px 12px;font-size:0.8rem;">Save</button>
+          <button type="button" id="cancelRenameBtn" class="btn-cancel-sm">Cancel</button>
+        </div>
+
+        <div class="bill-list" id="billList"></div>
+
+        <div class="summary-row">
+          <span class="summary-label">Combined Quantity</span>
+          <span class="summary-qty" id="totalQty">0 g</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Total Amount</span>
+          <span class="grand-total" id="grandTotal">₹0</span>
+        </div>
+
+        <div class="cash-box">
+          <div class="cash-row">
+            <label for="cashInput">Cash Received (₹)</label>
+            <input id="cashInput" class="cash-input" type="number" min="0" step="any" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="cash-presets">
+            <button type="button" class="cash-preset-btn" data-cash="exact">Exact</button>
+            <button type="button" class="cash-preset-btn" data-cash="100">₹100</button>
+            <button type="button" class="cash-preset-btn" data-cash="200">₹200</button>
+            <button type="button" class="cash-preset-btn" data-cash="500">₹500</button>
+          </div>
+          <div class="change-row">
+            <span id="changeLabel">Change to Return</span>
+            <span id="changeValue">₹0</span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="paidClearBtn" class="btn-clear">Paid &amp; Clear Bill</button>
+          <button type="button" id="copyBillBtn" class="btn-whatsapp">Copy Bill for WhatsApp</button>
+        </div>
+
+        <div class="confirm-box" id="confirmBox">
+          <div class="confirm-text" id="confirmText">Mark this bill as paid and clear all items?</div>
+          <div class="confirm-actions">
+            <button type="button" id="confirmClearBtn" class="btn-confirm-danger">Clear Items</button>
+            <button type="button" id="confirmRemoveTabBtn" class="btn-confirm-outline" style="display:none;">Clear &amp; Remove Tab</button>
+            <button type="button" id="confirmCancelBtn" class="btn-cancel-sm">Cancel</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'guj_cart_billing_v2';
+
+      var DEFAULT_RATES = {
+        gathiya: 600,
+        bhajiya: 400,
+        jalebi: 300,
+        masala_potatoes: 20
+      };
+
+      var ITEMS = {
+        gathiya: { name: 'Gathiya', unitType: 'weight' },
+        bhajiya: { name: 'Bhajiya', unitType: 'weight' },
+        jalebi: { name: 'Jalebi', unitType: 'weight' },
+        masala_potatoes: { name: 'Masala Potatoes', unitType: 'plate' }
+      };
+
+      var PRESETS_PRICE = [30, 50, 100, 150, 200, 300];
+      var PRESETS_PLATE_PRICE = [10, 20, 30, 40, 50, 100];
+      var PRESETS_WEIGHT = [
+        { label: '50 g', value: 50 },
+        { label: '100 g', value: 100 },
+        { label: '250 g', value: 250 },
+        { label: '500 g', value: 500 },
+        { label: '750 g', value: 750 },
+        { label: '1 kg', value: 1000 }
+      ];
+      var PRESETS_PLATES = [1, 2, 3, 4, 5, 10];
+
+      // App State
+      var rates = {
+        gathiya: DEFAULT_RATES.gathiya,
+        bhajiya: DEFAULT_RATES.bhajiya,
+        jalebi: DEFAULT_RATES.jalebi,
+        masala_potatoes: DEFAULT_RATES.masala_potatoes
+      };
+      var tabs = [
+        { id: 'walkin', name: 'Walk-in', isDefault: true, items: [], cash: '' }
+      ];
+      var activeTabId = 'walkin';
+      var selectedItem = 'gathiya';
+      var mode = 'price'; // 'price' | 'weight'
+      var toastTimer = null;
+
+      // DOM References
+      var toggleRatesBtn = document.getElementById('toggleRatesBtn');
+      var ratesPanel = document.getElementById('ratesPanel');
+      var resetRatesBtn = document.getElementById('resetRatesBtn');
+      var rateInputs = {
+        gathiya: document.getElementById('rate-gathiya'),
+        bhajiya: document.getElementById('rate-bhajiya'),
+        jalebi: document.getElementById('rate-jalebi'),
+        masala_potatoes: document.getElementById('rate-masala_potatoes')
+      };
+
+      var newCustomerInput = document.getElementById('newCustomerInput');
+      var addCustomerBtn = document.getElementById('addCustomerBtn');
+      var tabsBar = document.getElementById('tabsBar');
+
+      var itemButtons = document.querySelectorAll('.item-btn');
+      var step2Label = document.getElementById('step2Label');
+      var modeToggle = document.getElementById('modeToggle');
+      var modePriceBtn = document.getElementById('modePriceBtn');
+      var modeWeightBtn = document.getElementById('modeWeightBtn');
+      var plateBadge = document.getElementById('plateBadge');
+      var inputPrefix = document.getElementById('inputPrefix');
+      var calcInput = document.getElementById('calcInput');
+      var clrInputBtn = document.getElementById('clrInputBtn');
+      var presetsGrid = document.getElementById('presetsGrid');
+      var previewLabel = document.getElementById('previewLabel');
+      var previewPrimary = document.getElementById('previewPrimary');
+      var previewSecLabel = document.getElementById('previewSecLabel');
+      var previewSecondary = document.getElementById('previewSecondary');
+      var addToBillBtn = document.getElementById('addToBillBtn');
+
+      var activeBillTitle = document.getElementById('activeBillTitle');
+      var renameBtn = document.getElementById('renameBtn');
+      var activeBillMeta = document.getElementById('activeBillMeta');
+      var statusPill = document.getElementById('statusPill');
+      var renameBar = document.getElementById('renameBar');
+      var renameInput = document.getElementById('renameInput');
+      var saveRenameBtn = document.getElementById('saveRenameBtn');
+      var cancelRenameBtn = document.getElementById('cancelRenameBtn');
+      var billList = document.getElementById('billList');
+      var totalQty = document.getElementById('totalQty');
+      var grandTotal = document.getElementById('grandTotal');
+      var cashInput = document.getElementById('cashInput');
+      var cashPresetBtns = document.querySelectorAll('.cash-preset-btn');
+      var changeLabel = document.getElementById('changeLabel');
+      var changeValue = document.getElementById('changeValue');
+      var paidClearBtn = document.getElementById('paidClearBtn');
+      var copyBillBtn = document.getElementById('copyBillBtn');
+
+      var confirmBox = document.getElementById('confirmBox');
+      var confirmText = document.getElementById('confirmText');
+      var confirmClearBtn = document.getElementById('confirmClearBtn');
+      var confirmRemoveTabBtn = document.getElementById('confirmRemoveTabBtn');
+      var confirmCancelBtn = document.getElementById('confirmCancelBtn');
+
+      var toastEl = document.getElementById('toast');
+
+      // Storage helpers (safe inside sandboxed iframes)
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return;
+
+          if (saved.rates && typeof saved.rates === 'object') {
+            Object.keys(DEFAULT_RATES).forEach(function (key) {
+              var num = parseFloat(saved.rates[key]);
+              if (num > 0) rates[key] = num;
+            });
+          }
+
+          if (Array.isArray(saved.tabs) && saved.tabs.length > 0) {
+            tabs = saved.tabs.map(function (t) {
+              return {
+                id: String(t.id || ('cust-' + Date.now() + '-' + Math.random())),
+                name: String(t.name || 'Customer'),
+                isDefault: Boolean(t.isDefault),
+                items: Array.isArray(t.items) ? t.items : [],
+                cash: t.cash !== undefined && t.cash !== null ? String(t.cash) : ''
+              };
+            });
+          }
+
+          if (!tabs.some(function (t) { return t.id === 'walkin'; })) {
+            tabs.unshift({ id: 'walkin', name: 'Walk-in', isDefault: true, items: [], cash: '' });
+          }
+
+          if (saved.activeTabId && tabs.some(function (t) { return t.id === saved.activeTabId; })) {
+            activeTabId = saved.activeTabId;
+          } else {
+            activeTabId = 'walkin';
+          }
+        } catch (err) {
+          // Ignore storage access errors in restricted iframes
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rates: rates,
+            tabs: tabs,
+            activeTabId: activeTabId
+          }));
+        } catch (err) {
+          // Ignore storage access errors in restricted iframes
+        }
+      }
+
+      // Formatting helpers
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      function formatRupees(val) {
+        var rounded = Math.round(val * 100) / 100;
+        return Number.isInteger(rounded) ? ('₹' + rounded) : ('₹' + rounded.toFixed(2));
+      }
+
+      function formatWeight(grams) {
+        var g = Math.round(grams);
+        if (g >= 1000) {
+          var kg = Math.floor(g / 1000);
+          var rem = g % 1000;
+          return rem === 0 ? (kg + ' kg') : (kg + ' kg ' + rem + ' g');
+        }
+        return g + ' g';
+      }
+
+      function formatPlates(count) {
+        var rounded = Math.round(count * 100) / 100;
+        var label = Number.isInteger(rounded) ? String(rounded) : String(parseFloat(rounded.toFixed(2)));
+        return label + (rounded === 1 ? ' plate' : ' plates');
+      }
+
+      function formatCombinedQty(grams, plates) {
+        var parts = [];
+        if (grams > 0) parts.push(formatWeight(grams));
+        if (plates > 0) parts.push(formatPlates(plates));
+        return parts.length > 0 ? parts.join(' + ') : '0 g';
+      }
+
+      function formatTimeNow() {
+        try {
+          return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function getActiveTab() {
+        for (var i = 0; i < tabs.length; i++) {
+          if (tabs[i].id === activeTabId) return tabs[i];
+        }
+        activeTabId = tabs[0].id;
+        return tabs[0];
+      }
+
+      function getTabTotal(tab) {
+        var sum = 0;
+        for (var i = 0; i < tab.items.length; i++) {
+          sum += Number(tab.items[i].amount) || 0;
+        }
+        return Math.round(sum * 100) / 100;
+      }
+
+      // Sync Rate UI
+      function syncRateUI() {
+        Object.keys(rateInputs).forEach(function (key) {
+          rateInputs[key].value = rates[key];
+        });
+        document.getElementById('card-rate-gathiya').textContent = '₹' + rates.gathiya + ' / kg';
+        document.getElementById('card-rate-bhajiya').textContent = '₹' + rates.bhajiya + ' / kg';
+        document.getElementById('card-rate-jalebi').textContent = '₹' + rates.jalebi + ' / kg';
+        document.getElementById('card-rate-masala_potatoes').textContent = '₹' + rates.masala_potatoes + ' / plate';
+      }
+
+      // Render Customer Tabs
+      function renderTabs() {
+        tabsBar.innerHTML = '';
+
+        tabs.forEach(function (tab) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab-btn';
+          if (tab.id === activeTabId) btn.classList.add('active');
+          if (tab.items.length > 0) btn.classList.add('has-items');
+
+          var nameSpan = document.createElement('span');
+          nameSpan.textContent = tab.name;
+          btn.appendChild(nameSpan);
+
+          var total = getTabTotal(tab);
+          if (tab.items.length > 0 && total > 0) {
+            var badge = document.createElement('span');
+            badge.className = 'tab-badge';
+            badge.textContent = formatRupees(total);
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener('click', function () {
+            activeTabId = tab.id;
+            confirmBox.classList.remove('open');
+            renameBar.classList.remove('open');
+            saveState();
+            renderTabs();
+            renderBill();
+          });
+
+          tabsBar.appendChild(btn);
+        });
+      }
+
+      function addCustomer() {
+        var raw = newCustomerInput.value.trim();
+        var count = tabs.filter(function (t) { return !t.isDefault; }).length + 1;
+        var name = raw || ('Customer ' + count);
+        var newTab = {
+          id: 'cust-' + Date.now(),
+          name: name,
+          isDefault: false,
+          items: [],
+          cash: ''
+        };
+        tabs.push(newTab);
+        activeTabId = newTab.id;
+        newCustomerInput.value = '';
+        confirmBox.classList.remove('open');
+        renameBar.classList.remove('open');
+        saveState();
+        renderTabs();
+        renderBill();
+        showToast('Opened bill for ' + name);
+      }
+
+      function saveRename() {
+        var tab = getActiveTab();
+        if (tab.isDefault) return;
+        var newName = renameInput.value.trim();
+        if (!newName) {
+          showToast('Please enter a customer name');
+          renameInput.focus();
+          return;
+        }
+        tab.name = newName;
+        renameBar.classList.remove('open');
+        saveState();
+        renderTabs();
+        renderBill();
+        showToast('Renamed to ' + newName);
+      }
+
+      // Render Presets & Mode UI
+      function renderPresets() {
+        presetsGrid.innerHTML = '';
+        var item = ITEMS[selectedItem];
+
+        if (item.unitType === 'plate') {
+          if (mode === 'price') {
+            PRESETS_PLATE_PRICE.forEach(function (val) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'preset-btn';
+              btn.textContent = '₹' + val;
+              btn.addEventListener('click', function () {
+                calcInput.value = val;
+                updatePreview();
+              });
+              presetsGrid.appendChild(btn);
+            });
+          } else {
+            PRESETS_PLATES.forEach(function (p) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'preset-btn';
+              btn.textContent = p === 1 ? '1 plate' : (p + ' plates');
+              btn.addEventListener('click', function () {
+                calcInput.value = p;
+                updatePreview();
+              });
+              presetsGrid.appendChild(btn);
+            });
+          }
+        } else if (mode === 'price') {
+          PRESETS_PRICE.forEach(function (val) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-btn';
+            btn.textContent = '₹' + val;
+            btn.addEventListener('click', function () {
+              calcInput.value = val;
+              updatePreview();
+            });
+            presetsGrid.appendChild(btn);
+          });
+        } else {
+          PRESETS_WEIGHT.forEach(function (w) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-btn';
+            btn.textContent = w.label;
+            btn.addEventListener('click', function () {
+              calcInput.value = w.value;
+              updatePreview();
+            });
+            presetsGrid.appendChild(btn);
+          });
+        }
+      }
+
+      function renderModeUI() {
+        var item = ITEMS[selectedItem];
+        step2Label.textContent = '2. Enter By';
+        modeToggle.style.display = 'inline-flex';
+        plateBadge.classList.remove('visible');
+        calcInput.placeholder = '0';
+
+        if (item.unitType === 'plate') {
+          modeWeightBtn.textContent = 'By Plate';
+          if (mode === 'price') {
+            modePriceBtn.classList.add('active');
+            modeWeightBtn.classList.remove('active');
+            inputPrefix.textContent = '₹';
+            previewLabel.textContent = 'Plates to Serve';
+            previewSecLabel.textContent = 'Amount';
+          } else {
+            modeWeightBtn.classList.add('active');
+            modePriceBtn.classList.remove('active');
+            inputPrefix.textContent = '#';
+            calcInput.placeholder = '1';
+            previewLabel.textContent = 'Amount to Charge';
+            previewSecLabel.textContent = 'Plates';
+          }
+        } else {
+          modeWeightBtn.textContent = 'By Weight (g)';
+          if (mode === 'price') {
+            modePriceBtn.classList.add('active');
+            modeWeightBtn.classList.remove('active');
+            inputPrefix.textContent = '₹';
+            previewLabel.textContent = 'Weight to Pack';
+            previewSecLabel.textContent = 'Amount';
+          } else {
+            modeWeightBtn.classList.add('active');
+            modePriceBtn.classList.remove('active');
+            inputPrefix.textContent = 'g';
+            previewLabel.textContent = 'Amount to Charge';
+            previewSecLabel.textContent = 'Weight';
+          }
+        }
+        renderPresets();
+        updatePreview();
+      }
+
+      function calculateCurrent() {
+        var raw = parseFloat(calcInput.value);
+        var item = ITEMS[selectedItem];
+        var rate = rates[selectedItem] || 0;
+
+        if (!raw || raw <= 0 || rate <= 0) {
+          return { unitType: item.unitType, weightGrams: 0, plates: 0, amount: 0 };
+        }
+
+        if (item.unitType === 'plate') {
+          if (mode === 'price') {
+            var calcPlates = Math.round((raw / rate) * 100) / 100;
+            return { unitType: 'plate', weightGrams: 0, plates: calcPlates, amount: Math.round(raw * 100) / 100 };
+          }
+          var plates = Math.round(raw * 100) / 100;
+          var plateAmt = Math.round(plates * rate * 100) / 100;
+          return { unitType: 'plate', weightGrams: 0, plates: plates, amount: plateAmt };
+        }
+
+        if (mode === 'price') {
+          var weightGrams = Math.round((raw / rate) * 1000);
+          return { unitType: 'weight', weightGrams: weightGrams, plates: 0, amount: Math.round(raw * 100) / 100 };
+        }
+
+        var amt = Math.round(((raw / 1000) * rate) * 100) / 100;
+        return { unitType: 'weight', weightGrams: Math.round(raw), plates: 0, amount: amt };
+      }
+
+      function updatePreview() {
+        var c = calculateCurrent();
+        if (c.unitType === 'plate') {
+          if (mode === 'price') {
+            previewPrimary.textContent = formatPlates(c.plates);
+            previewSecondary.textContent = formatRupees(c.amount);
+          } else {
+            previewPrimary.textContent = formatRupees(c.amount);
+            previewSecondary.textContent = formatPlates(c.plates);
+          }
+        } else if (mode === 'price') {
+          previewPrimary.textContent = formatWeight(c.weightGrams);
+          previewSecondary.textContent = formatRupees(c.amount);
+        } else {
+          previewPrimary.textContent = formatRupees(c.amount);
+          previewSecondary.textContent = formatWeight(c.weightGrams);
+        }
+      }
+
+      function updateChange() {
+        var tab = getActiveTab();
+        var total = getTabTotal(tab);
+        var cashStr = cashInput.value;
+        tab.cash = cashStr;
+        saveState();
+
+        var cash = parseFloat(cashStr);
+        if (isNaN(cash) || cashStr === '') {
+          changeLabel.textContent = 'Change to Return';
+          changeValue.textContent = '₹0';
+          changeValue.className = '';
+          return;
+        }
+
+        var diff = Math.round((cash - total) * 100) / 100;
+        if (diff >= 0) {
+          changeLabel.textContent = 'Change to Return';
+          changeValue.textContent = formatRupees(diff);
+          changeValue.className = 'change-ok';
+        } else {
+          changeLabel.textContent = 'Balance Due';
+          changeValue.textContent = formatRupees(Math.abs(diff));
+          changeValue.className = 'change-due';
+        }
+      }
+
+      function renderBill() {
+        var tab = getActiveTab();
+        activeBillTitle.textContent = tab.name;
+        renameBtn.style.display = tab.isDefault ? 'none' : 'inline-block';
+        addToBillBtn.textContent = '+ Add to ' + tab.name;
+
+        var count = tab.items.length;
+        activeBillMeta.textContent = count + (count === 1 ? ' item' : ' items') + (count > 0 ? ' in open bill' : '');
+
+        if (count > 0) {
+          statusPill.textContent = 'Open Bill';
+          statusPill.classList.add('open');
+        } else {
+          statusPill.textContent = 'Empty';
+          statusPill.classList.remove('open');
+        }
+
+        billList.innerHTML = '';
+        if (count === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'bill-empty';
+          empty.textContent = 'No items in ' + tab.name + ' yet. Select an item and tap Add.';
+          billList.appendChild(empty);
+        } else {
+          tab.items.forEach(function (entry, idx) {
+            var row = document.createElement('div');
+            row.className = 'bill-row';
+
+            var left = document.createElement('div');
+            var nameEl = document.createElement('div');
+            nameEl.className = 'bill-item-name';
+            nameEl.textContent = entry.name;
+
+            var qtyText = entry.unitType === 'plate'
+              ? formatPlates(entry.plates)
+              : formatWeight(entry.weightGrams);
+            var metaEl = document.createElement('div');
+            metaEl.className = 'bill-item-meta';
+            metaEl.textContent = '#' + (idx + 1) + ' • ' + qtyText + (entry.time ? (' (' + entry.time + ')') : '');
+
+            left.appendChild(nameEl);
+            left.appendChild(metaEl);
+
+            var right = document.createElement('div');
+            right.className = 'bill-row-right';
+
+            var amtEl = document.createElement('span');
+            amtEl.className = 'bill-item-amt';
+            amtEl.textContent = formatRupees(entry.amount);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-del';
+            delBtn.setAttribute('aria-label', 'Delete item');
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', function () {
+              tab.items = tab.items.filter(function (x) { return x.id !== entry.id; });
+              saveState();
+              renderTabs();
+              renderBill();
+            });
+
+            right.appendChild(amtEl);
+            right.appendChild(delBtn);
+
+            row.appendChild(left);
+            row.appendChild(right);
+            billList.appendChild(row);
+          });
+        }
+
+        var totalGrams = 0;
+        var totalPlates = 0;
+        tab.items.forEach(function (i) {
+          totalGrams += Number(i.weightGrams) || 0;
+          totalPlates += Number(i.plates) || 0;
+        });
+
+        totalQty.textContent = formatCombinedQty(totalGrams, totalPlates);
+        grandTotal.textContent = formatRupees(getTabTotal(tab));
+        cashInput.value = tab.cash || '';
+        updateChange();
+      }
+
+      // Event Listeners
+      toggleRatesBtn.addEventListener('click', function () {
+        var isOpen = ratesPanel.classList.toggle('open');
+        toggleRatesBtn.textContent = isOpen ? 'Hide Rates' : 'Edit Rates';
+      });
+
+      resetRatesBtn.addEventListener('click', function () {
+        rates.gathiya = DEFAULT_RATES.gathiya;
+        rates.bhajiya = DEFAULT_RATES.bhajiya;
+        rates.jalebi = DEFAULT_RATES.jalebi;
+        rates.masala_potatoes = DEFAULT_RATES.masala_potatoes;
+        syncRateUI();
+        saveState();
+        updatePreview();
+        showToast('Rates reset to default');
+      });
+
+      Object.keys(rateInputs).forEach(function (key) {
+        rateInputs[key].addEventListener('input', function () {
+          var v = parseFloat(rateInputs[key].value);
+          if (v > 0) {
+            rates[key] = v;
+            syncRateUI();
+            saveState();
+            updatePreview();
+          }
+        });
+      });
+
+      addCustomerBtn.addEventListener('click', addCustomer);
+      newCustomerInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') addCustomer();
+      });
+
+      renameBtn.addEventListener('click', function () {
+        var tab = getActiveTab();
+        if (tab.isDefault) return;
+        renameInput.value = tab.name;
+        renameBar.classList.add('open');
+        renameInput.focus();
+        renameInput.select();
+      });
+
+      saveRenameBtn.addEventListener('click', saveRename);
+      cancelRenameBtn.addEventListener('click', function () {
+        renameBar.classList.remove('open');
+      });
+      renameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') saveRename();
+        if (e.key === 'Escape') renameBar.classList.remove('open');
+      });
+
+      itemButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          itemButtons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedItem = btn.getAttribute('data-item');
+          calcInput.value = '';
+          renderModeUI();
+        });
+      });
+
+      modePriceBtn.addEventListener('click', function () {
+        mode = 'price';
+        calcInput.value = '';
+        renderModeUI();
+      });
+
+      modeWeightBtn.addEventListener('click', function () {
+        mode = 'weight';
+        calcInput.value = '';
+        renderModeUI();
+      });
+
+      calcInput.addEventListener('input', updatePreview);
+
+      clrInputBtn.addEventListener('click', function () {
+        calcInput.value = '';
+        updatePreview();
+        calcInput.focus();
+      });
+
+      addToBillBtn.addEventListener('click', function () {
+        var c = calculateCurrent();
+        if (c.amount <= 0 || (c.unitType === 'plate' ? c.plates <= 0 : c.weightGrams <= 0)) {
+          showToast(c.unitType === 'plate' ? 'Enter number of plates' : 'Enter a valid price or weight');
+          calcInput.focus();
+          return;
+        }
+        var tab = getActiveTab();
+        tab.items.push({
+          id: Date.now() + '-' + Math.floor(Math.random() * 10000),
+          itemKey: selectedItem,
+          name: ITEMS[selectedItem].name,
+          unitType: c.unitType,
+          weightGrams: c.weightGrams,
+          plates: c.plates,
+          amount: c.amount,
+          time: formatTimeNow()
+        });
+        saveState();
+        renderTabs();
+        renderBill();
+        var qtyLabel = c.unitType === 'plate' ? formatPlates(c.plates) : formatWeight(c.weightGrams);
+        showToast('Added ' + ITEMS[selectedItem].name + ' (' + qtyLabel + ') to ' + tab.name);
+        calcInput.value = '';
+        updatePreview();
+      });
+
+      cashInput.addEventListener('input', updateChange);
+
+      cashPresetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-cash');
+          if (val === 'exact') {
+            var total = getTabTotal(getActiveTab());
+            cashInput.value = total > 0 ? total : '';
+          } else {
+            cashInput.value = val;
+          }
+          updateChange();
+        });
+      });
+
+      paidClearBtn.addEventListener('click', function () {
+        var tab = getActiveTab();
+        if (tab.items.length === 0 && tab.isDefault) {
+          showToast('Walk-in bill is already empty');
+          return;
+        }
+        if (tab.items.length > 0) {
+          confirmText.textContent = 'Mark ' + tab.name + ' (' + formatRupees(getTabTotal(tab)) + ') as paid?';
+          confirmClearBtn.style.display = 'inline-block';
+          confirmRemoveTabBtn.textContent = 'Clear & Remove Tab';
+        } else {
+          confirmText.textContent = 'Remove empty customer tab "' + tab.name + '"?';
+          confirmClearBtn.style.display = 'none';
+          confirmRemoveTabBtn.textContent = 'Remove Tab';
+        }
+        confirmRemoveTabBtn.style.display = tab.isDefault ? 'none' : 'inline-block';
+        confirmBox.classList.add('open');
+      });
+
+      confirmClearBtn.addEventListener('click', function () {
+        var tab = getActiveTab();
+        tab.items = [];
+        tab.cash = '';
+        confirmBox.classList.remove('open');
+        saveState();
+        renderTabs();
+        renderBill();
+        showToast(tab.name + ' bill cleared');
+      });
+
+      confirmRemoveTabBtn.addEventListener('click', function () {
+        var tab = getActiveTab();
+        if (tab.isDefault) return;
+        var removedName = tab.name;
+        tabs = tabs.filter(function (t) { return t.id !== tab.id; });
+        activeTabId = 'walkin';
+        confirmBox.classList.remove('open');
+        saveState();
+        renderTabs();
+        renderBill();
+        showToast('Removed customer: ' + removedName);
+      });
+
+      confirmCancelBtn.addEventListener('click', function () {
+        confirmBox.classList.remove('open');
+      });
+
+      copyBillBtn.addEventListener('click', function () {
+        var tab = getActiveTab();
+        if (tab.items.length === 0) {
+          showToast('Add items to ' + tab.name + ' first');
+          return;
+        }
+        var totalGrams = 0;
+        var totalPlates = 0;
+        tab.items.forEach(function (i) {
+          totalGrams += Number(i.weightGrams) || 0;
+          totalPlates += Number(i.plates) || 0;
+        });
+
+        var lines = [
+          '*Bill — ' + tab.name + '*',
+          '----------------------'
+        ];
+        tab.items.forEach(function (i, idx) {
+          var q = i.unitType === 'plate' ? formatPlates(i.plates) : formatWeight(i.weightGrams);
+          lines.push((idx + 1) + '. ' + i.name + ' (' + q + '): ' + formatRupees(i.amount));
+        });
+        lines.push('----------------------');
+        lines.push('Total Qty: ' + formatCombinedQty(totalGrams, totalPlates));
+        lines.push('*Total Amount: ' + formatRupees(getTabTotal(tab)) + '*');
+
+        var temp = document.createElement('textarea');
+        temp.value = lines.join('\n');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          var origText = copyBillBtn.textContent;
+          copyBillBtn.textContent = 'Copied!';
+          showToast(tab.name + ' bill copied for WhatsApp');
+          setTimeout(function () {
+            copyBillBtn.textContent = origText;
+          }, 1800);
+        } catch (err) {
+          showToast('Could not copy automatically');
+        }
+        document.body.removeChild(temp);
+      });
+
+      // Boot
+      loadState();
+      syncRateUI();
+      renderTabs();
+      renderModeUI();
+      renderBill();
+    })();
+  </script>
+</body>
+</html>
